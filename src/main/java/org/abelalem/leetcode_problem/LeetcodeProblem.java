@@ -1,0 +1,276 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ */
+package org.abelalem.leetcode_problem;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ *
+ * @author alemayehu
+ */
+public class LeetcodeProblem {
+
+    public static void main(String[] args) {
+        System.out.println("Leetcode Problems");
+    }
+
+    // 128. Longest Consecutive Sequence
+    public static int longestConsecutive(int[] nums) {
+        Set<Integer> numSet = new HashSet<>();
+        int longest;
+        int tmpLongest;
+
+        if (nums.length == 0) {
+            return 0;
+        }
+
+        for (int num : nums) {
+            numSet.add(num);
+        }
+
+        longest = 0;
+        for (int num : numSet) {
+            tmpLongest = 1;
+            if (numSet.contains(num - 1)) {
+                continue;
+            }
+
+            while (numSet.contains(num + 1)) {
+                tmpLongest++;
+                num++;
+            }
+
+            longest = Math.max(tmpLongest, longest);
+        }
+
+        return longest;
+    }
+
+    // 125. Valid Palindrome
+    public static boolean isPalindrome(String s) {
+        char[] strChars = s.toLowerCase().toCharArray();
+        StringBuilder strBuilder = new StringBuilder();
+        int middle;
+
+        for (int i = 0; i < strChars.length; i++) {
+            if (strChars[i] >= 'a' && strChars[i] <= 'z') {
+                strBuilder.append(strChars[i]);
+            } else if (strChars[i] >= '0' && strChars[i] <= '9') {
+                strBuilder.append(strChars[i]);
+            }
+        }
+
+        strChars = strBuilder.toString().toCharArray();
+
+        middle = strChars.length / 2;
+
+        for (int i = 0; i < middle; i++) {
+            int charIndex = (strChars.length - 1) - i;
+            if (strChars[i] != strChars[charIndex]) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // 167. Two Sum II - Input Array is Sorted
+    public static int[] twoSum(int[] numbers, int target) {
+        int[] twoSumIndexes = new int[2];
+        Map<Integer, Integer> twoSumMap = new HashMap<>();
+        int diff;
+
+        for (int i = 0; i < numbers.length; i++) {
+            diff = target - numbers[i];
+
+            if (twoSumMap.containsKey(diff)) {
+                return new int[]{twoSumMap.get(diff) + 1, i + 1};
+            } else if (twoSumMap.containsKey(numbers[i])) {
+                continue;
+            }
+
+            twoSumMap.put(numbers[i], i);
+        }
+
+        return twoSumIndexes;
+    }
+
+    // 15. 3Sum
+    public static List<List<Integer>> threeSum(int[] nums) {
+        List<List<Integer>> triplets = new ArrayList<>();
+        int sum;
+        int left, right;
+        nums = sortNums(nums);
+
+        for(int i = 0; i < nums.length; i++) {
+            if(i > 0 && nums[i] == nums[i - 1]) {
+                continue;
+            }
+
+            left = i + 1;
+            right = nums.length - 1;
+
+            while(left < right) {
+                sum = nums[i] + nums[left] + nums[right];
+                if(sum > 0) {
+                    right--;
+                }
+                else if(sum < 0) {
+                    left++;
+                }
+                else {
+                    triplets.add(List.of(nums[i], nums[left], nums[right]));
+                    left++;
+                    while(nums[left] == nums[left - 1] && left < right) {
+                        left++;
+                    }
+                }
+            }
+        }
+
+        return triplets;
+    }
+
+    private static int[] sortNums(int[] nums) {
+        int left = 0;
+        int right = nums.length - 1;
+        int min = nums[left];
+        int minIndex = left;
+        int max = nums[right];
+        int maxIndex = right;
+        int tmpNum;
+
+        while(left < right) {
+            // Find min
+            for(int i = left; i <= right; i++) {
+                if(nums[i] < min) {
+                    min = nums[i];
+                    minIndex = i;
+                }
+            }
+            tmpNum = nums[left];
+            nums[left] = nums[minIndex];
+            nums[minIndex] = tmpNum;
+
+            // Find max
+            for(int i = left; i <= right; i++) {
+                if(nums[i] > max) {
+                    max = nums[i];
+                    maxIndex = i;
+                }
+            }
+            tmpNum = nums[right];
+            nums[right] = nums[maxIndex];
+            nums[maxIndex] = tmpNum;
+            left++;
+            right--;
+            min = nums[left];
+            minIndex = left;
+            max = nums[right];
+            maxIndex = right;
+        }
+
+        return nums;
+    }
+
+    // 11. Container With Most Water
+    public static int maxArea(int[] height) {
+        int area = 0;
+        int tmpArea;
+        int left = 0;
+        int right = height.length - 1;
+
+        while(left < right) {
+            if(height[left] < height[right]) {
+                tmpArea = (right - left) * height[left];
+                left++;
+            }
+            else {
+                tmpArea = (right - left) * height[right];
+                right--;
+            }
+
+            area = Math.max(area, tmpArea);
+        }
+
+
+        return area;
+    }
+
+    // 42. Trapping Rain Water
+    public static int trap(int[] height) {
+        int trappedWater = 0;
+        int[] maxLeft = new int[height.length];
+        int[] maxRight = new int[height.length];
+        int[] minHeight = new int[height.length];
+
+        maxLeft[0] = 0;
+        for(int i = 1; i < height.length; i++) {
+
+            if(height[i - 1] > maxLeft[i - 1]) {
+                maxLeft[i] = height[i - 1];
+            }
+            else {
+                maxLeft[i] = maxLeft[i - 1];
+            }
+        }
+
+        maxRight[height.length - 1] = 0;
+        for(int i = height.length - 2; i >= 0; i--) {
+            if(height[i + 1] > maxRight[i + 1]) {
+                maxRight[i] = height[i + 1];
+            }
+            else {
+                maxRight[i] = maxRight[i + 1];
+            }
+        }
+
+        for(int i = 0; i < height.length; i++) {
+            minHeight[i] = Math.min(maxLeft[i], maxRight[i]);
+        }
+
+        for(int i = 0; i < height.length; i++) {
+            if(minHeight[i] > height[i]) {
+                trappedWater += (minHeight[i] - height[i]);
+            }
+        }
+
+        return trappedWater;
+    }
+
+    // 121. Best Time to Buy and Sell Stock
+    public static int maxProfit(int[] prices) {
+        if(prices.length < 2) {
+            return 0;
+        }
+
+        int profit = 0;
+        int minIndex = 0;
+        int maxIndex = minIndex + 1;
+
+        while(maxIndex < prices.length) {
+            for (int i = maxIndex + 1; i < prices.length; i++) {
+                if (prices[i] >= prices[maxIndex]) {
+                    maxIndex = i;
+                }
+            }
+
+            for (int i = minIndex + 1; i < maxIndex; i++) {
+                if (prices[i] < prices[minIndex]) {
+                    minIndex = i;
+                }
+            }
+
+            profit = Math.max(profit, prices[maxIndex] - prices[minIndex]);
+            maxIndex++;
+        }
+
+        return profit;
+    }
+}
