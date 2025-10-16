@@ -109,4 +109,14 @@ public class BestTimeToBuyAndSellStock {
             Assertions.fail(ex.getMessage());
         }
     }
+
+    @Test
+    void bestTimeToBuyAndSellStockTestCase9() {
+        int[] prices = {2, 6, 1, 4, 3};
+        int expected = 4;
+
+        int result = LeetcodeProblem.maxProfit(prices);
+
+        Assertions.assertEquals(expected, result);
+    }
 }

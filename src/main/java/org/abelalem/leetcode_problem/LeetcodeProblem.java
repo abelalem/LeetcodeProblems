@@ -58,11 +58,11 @@ public class LeetcodeProblem {
         StringBuilder strBuilder = new StringBuilder();
         int middle;
 
-        for (int i = 0; i < strChars.length; i++) {
-            if (strChars[i] >= 'a' && strChars[i] <= 'z') {
-                strBuilder.append(strChars[i]);
-            } else if (strChars[i] >= '0' && strChars[i] <= '9') {
-                strBuilder.append(strChars[i]);
+        for (char strChar : strChars) {
+            if (strChar >= 'a' && strChar <= 'z') {
+                strBuilder.append(strChar);
+            } else if (strChar >= '0' && strChar <= '9') {
+                strBuilder.append(strChar);
             }
         }
 
@@ -106,28 +106,26 @@ public class LeetcodeProblem {
         List<List<Integer>> triplets = new ArrayList<>();
         int sum;
         int left, right;
-        nums = sortNums(nums);
+        int[] sortedNums = sortNums(nums);
 
-        for(int i = 0; i < nums.length; i++) {
-            if(i > 0 && nums[i] == nums[i - 1]) {
+        for (int i = 0; i < sortedNums.length; i++) {
+            if (i > 0 && sortedNums[i] == sortedNums[i - 1]) {
                 continue;
             }
 
             left = i + 1;
-            right = nums.length - 1;
+            right = sortedNums.length - 1;
 
-            while(left < right) {
-                sum = nums[i] + nums[left] + nums[right];
-                if(sum > 0) {
+            while (left < right) {
+                sum = sortedNums[i] + sortedNums[left] + sortedNums[right];
+                if (sum > 0) {
                     right--;
-                }
-                else if(sum < 0) {
+                } else if (sum < 0) {
                     left++;
-                }
-                else {
-                    triplets.add(List.of(nums[i], nums[left], nums[right]));
+                } else {
+                    triplets.add(List.of(sortedNums[i], sortedNums[left], sortedNums[right]));
                     left++;
-                    while(nums[left] == nums[left - 1] && left < right) {
+                    while (nums[left] == sortedNums[left - 1] && left < right) {
                         left++;
                     }
                 }
@@ -146,10 +144,10 @@ public class LeetcodeProblem {
         int maxIndex = right;
         int tmpNum;
 
-        while(left < right) {
+        while (left < right) {
             // Find min
-            for(int i = left; i <= right; i++) {
-                if(nums[i] < min) {
+            for (int i = left; i <= right; i++) {
+                if (nums[i] < min) {
                     min = nums[i];
                     minIndex = i;
                 }
@@ -159,8 +157,8 @@ public class LeetcodeProblem {
             nums[minIndex] = tmpNum;
 
             // Find max
-            for(int i = left; i <= right; i++) {
-                if(nums[i] > max) {
+            for (int i = left; i <= right; i++) {
+                if (nums[i] > max) {
                     max = nums[i];
                     maxIndex = i;
                 }
@@ -186,19 +184,17 @@ public class LeetcodeProblem {
         int left = 0;
         int right = height.length - 1;
 
-        while(left < right) {
-            if(height[left] < height[right]) {
+        while (left < right) {
+            if (height[left] < height[right]) {
                 tmpArea = (right - left) * height[left];
                 left++;
-            }
-            else {
+            } else {
                 tmpArea = (right - left) * height[right];
                 right--;
             }
 
             area = Math.max(area, tmpArea);
         }
-
 
         return area;
     }
@@ -211,32 +207,21 @@ public class LeetcodeProblem {
         int[] minHeight = new int[height.length];
 
         maxLeft[0] = 0;
-        for(int i = 1; i < height.length; i++) {
-
-            if(height[i - 1] > maxLeft[i - 1]) {
-                maxLeft[i] = height[i - 1];
-            }
-            else {
-                maxLeft[i] = maxLeft[i - 1];
-            }
+        for (int i = 1; i < height.length; i++) {
+            maxLeft[i] = Math.max(maxLeft[i - 1], height[i - 1]);
         }
 
         maxRight[height.length - 1] = 0;
-        for(int i = height.length - 2; i >= 0; i--) {
-            if(height[i + 1] > maxRight[i + 1]) {
-                maxRight[i] = height[i + 1];
-            }
-            else {
-                maxRight[i] = maxRight[i + 1];
-            }
+        for (int i = height.length - 2; i >= 0; i--) {
+            maxRight[i] = Math.max(maxRight[i + 1], height[i + 1]);
         }
 
-        for(int i = 0; i < height.length; i++) {
+        for (int i = 0; i < height.length; i++) {
             minHeight[i] = Math.min(maxLeft[i], maxRight[i]);
         }
 
-        for(int i = 0; i < height.length; i++) {
-            if(minHeight[i] > height[i]) {
+        for (int i = 0; i < height.length; i++) {
+            if (minHeight[i] > height[i]) {
                 trappedWater += (minHeight[i] - height[i]);
             }
         }
@@ -246,31 +231,76 @@ public class LeetcodeProblem {
 
     // 121. Best Time to Buy and Sell Stock
     public static int maxProfit(int[] prices) {
-        if(prices.length < 2) {
+        if (prices.length < 2) {
             return 0;
         }
 
-        int profit = 0;
+        int profit;
+        int maxProfit = 0;
         int minIndex = 0;
-        int maxIndex = minIndex + 1;
+        int maxIndex = 1;
 
-        while(maxIndex < prices.length) {
-            for (int i = maxIndex + 1; i < prices.length; i++) {
-                if (prices[i] >= prices[maxIndex]) {
-                    maxIndex = i;
+        while (maxIndex < prices.length) {
+            if (prices[minIndex] < prices[maxIndex]) {
+                profit = prices[maxIndex] - prices[minIndex];
+                if (profit > maxProfit) {
+                    maxProfit = profit;
                 }
+            } else {
+                minIndex = maxIndex;
             }
 
-            for (int i = minIndex + 1; i < maxIndex; i++) {
-                if (prices[i] < prices[minIndex]) {
-                    minIndex = i;
-                }
-            }
-
-            profit = Math.max(profit, prices[maxIndex] - prices[minIndex]);
             maxIndex++;
         }
 
-        return profit;
+        return maxProfit;
+    }
+
+    // 3. Longest Substring Without Repeating Characters
+    public static int lengthOfLongestSubstring(String s) {
+        char[] chars = s.toCharArray();
+        int start = 0;
+        int longest = 0;
+        Map<Character, Integer> charMap = new HashMap<>();
+
+        for(int i = 0; i < chars.length; i++) {
+            if(charMap.containsKey(chars[i])) {
+                if(start <= charMap.get(chars[i])) {
+                    start = charMap.get(chars[i]) + 1;
+                }
+                charMap.replace(chars[i], i);
+            }
+            else {
+                charMap.put(chars[i], i);
+            }
+
+            longest = Math.max(longest, (i - start) + 1);
+        }
+
+        return longest;
+    }
+
+    // 424. Longest Repeating Character Replacement
+    public static int characterReplacement(String s, int k) {
+        int longest = 0;
+        int start = 0;
+        char[] chars = s.toCharArray();
+        int[] charCount = new int[26];
+        int maxCharCount = 0;
+
+        for(int i = 0; i < chars.length; i++) {
+            charCount[chars[i] - 'A']++;
+            maxCharCount = Math.max(maxCharCount, charCount[chars[i] - 'A']);
+            if(1  + (i - start) - maxCharCount <= k) {
+                longest = Math.max(longest, 1 + (i - start));
+            }
+            else {
+                charCount[chars[start] - 'A']--;
+                start++;
+                maxCharCount--;
+            }
+        }
+
+        return longest;
     }
 }
