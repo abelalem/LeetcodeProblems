@@ -3,12 +3,7 @@
  */
 package org.abelalem.leetcode_problem;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  *
@@ -302,5 +297,45 @@ public class LeetcodeProblem {
         }
 
         return longest;
+    }
+
+    // 567. Permutation in String
+    public static boolean checkInclusion(String s1, String s2) {
+        int maxWindowSize = s1.length();
+        int windowSize = 0;
+        char[] s1Chars = s1.toLowerCase().toCharArray();
+        char[] s2Chars = s2.toLowerCase().toCharArray();
+        int[] s1CharCount = new int[26];
+        int[] s2CharCount = new int[26];
+
+        for(char c : s1Chars) {
+            s1CharCount[c - 'a']++;
+        }
+
+        char c;
+        for(int i = 0; i < s2Chars.length; i++) {
+            if(i >= maxWindowSize) {
+                c = s2Chars[i - maxWindowSize];
+
+                s2CharCount[c - 'a']--;
+
+                if(s2CharCount[c - 'a'] < s1CharCount[c - 'a']) {
+                    windowSize--;
+                }
+            }
+
+            c = s2Chars[i];
+            s2CharCount[c - 'a']++;
+
+            if(s1CharCount[c - 'a'] > 0 && s2CharCount[c - 'a'] <= s1CharCount[c - 'a']) {
+                windowSize++;
+            }
+
+            if(windowSize == maxWindowSize) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
