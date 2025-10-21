@@ -338,4 +338,63 @@ public class LeetcodeProblem {
 
         return false;
     }
+
+    // 1929. Concatenation of Array
+    public static int[] getConcatenation(int[] nums) {
+        int[] result = new int[2 * nums.length];
+
+        for(int i = 0; i < nums.length; i++) {
+            result[i] = nums[i];
+            result[i + nums.length] = nums[i];
+        }
+
+        return result;
+    }
+
+    // 14. Longest Common Prefix
+    public static String longestCommonPrefix(String[] strs) {
+        if(strs.length == 0) {
+            return "";
+        }
+
+        String commonPrefix = strs[0];
+
+        int length = commonPrefix.length();
+        for(int i = 1; i < strs.length; i++) {
+            length = Math.min(length, strs[i].length());
+            if(length < commonPrefix.length()) {
+                commonPrefix = commonPrefix.substring(0, length);
+            }
+            for(int j = 0; j < length; j++) {
+                if(commonPrefix.charAt(j) != strs[i].charAt(j)) {
+                    if(j == 0) {
+                        return "";
+                    }
+                    else if (j <= commonPrefix.length() - 1) {
+                        commonPrefix = commonPrefix.substring(0, j);
+                        length = j;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return commonPrefix;
+    }
+
+    // 27. Remove Element
+    public static int removeElement(int[] nums, int val) {
+        int index = 0;
+
+        for(int num : nums) {
+            if(num == val) {
+                continue;
+            }
+
+            nums[index] = num;
+            index++;
+        }
+
+        return index;
+    }
 }
