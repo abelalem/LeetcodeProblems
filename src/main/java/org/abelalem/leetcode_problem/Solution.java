@@ -10,6 +10,17 @@ import java.util.*;
  * @author alemayehu
  */
 public class Solution {
+    static class LinkedList {
+        public int value;
+        public LinkedList next;
+        public LinkedList prev;
+
+        public LinkedList(int value) {
+            this.value = value;
+            this.next = null;
+            this.prev = null;
+        }
+    }
     // 128. Longest Consecutive Sequence
     public int longestConsecutive(int[] nums) {
         Set<Integer> numSet = new HashSet<>();
@@ -440,5 +451,118 @@ public class Solution {
 
         return element;
 
+    }
+
+    // 912. Sort an Array
+    public int[] sortArray(int[] nums) {
+        int[] posNums;
+        int[] negNums;
+        int posCount = 0, posIndex = 0;
+        int negCount = 0, negIndex = 0;
+        int numIndex = 0;
+
+        for(int num : nums) {
+            if(num >= 0) {
+                posCount++;
+            }
+            else {
+                negCount++;
+            }
+        }
+
+        posNums = new int[posCount];
+        negNums = new int[negCount];
+
+        for(int num : nums) {
+            if(num >= 0) {
+                posNums[posIndex++] = num;
+            }
+            else {
+                negNums[negIndex++] = Math.abs(num);
+            }
+        }
+
+        if(posNums.length > 0) {
+            posSortArray(posNums);
+        }
+
+        if(negNums.length > 0){
+            posSortArray(negNums);
+        }
+
+        for(int i = negNums.length - 1; i >= 0; i--) {
+            nums[numIndex++] = -1 * negNums[i];
+        }
+
+        for(int num : posNums) {
+            nums[numIndex++] = num;
+        }
+
+        return nums;
+    }
+
+    private void posSortArray(int[] nums) {
+        int index;
+        LinkedList[] sortedNums = new LinkedList[nums.length];
+        LinkedList node;
+        int max = Math.abs(nums[0]);
+
+        for(int i = 1; i < nums.length; i++) {
+            if(Math.abs(nums[i]) > max) {
+                max = Math.abs(nums[i]);
+            }
+        }
+
+        for(int num : nums) {
+            index = (int)((nums.length * (long)num)/(1 + max));
+            index = Math.abs(index);
+            node = new LinkedList(num);
+
+            if(sortedNums[index] == null) {
+                sortedNums[index] = node;
+            }
+            else {
+                LinkedList prevListNode = sortedNums[index].prev;
+                LinkedList listNode = sortedNums[index];
+
+                do {
+                    if(num <= listNode.value) {
+                        if(prevListNode == null) {
+                            sortedNums[index] = node;
+                        }
+                        else {
+                            prevListNode.next = node;
+                        }
+
+                        node.prev = prevListNode;
+                        node.next = listNode;
+                        listNode.prev = node;
+
+                        break;
+                    }
+
+                    prevListNode = listNode;
+                    listNode = listNode.next;
+                } while(listNode != null);
+
+                if(listNode == null) {
+                    prevListNode.next = node;
+                    node.prev = prevListNode;
+                }
+            }
+        }
+
+        index = 0;
+        for(LinkedList listNode : sortedNums) {
+            if(listNode == null) {
+                continue;
+            }
+
+            do {
+                nums[index++] = listNode.value;
+
+                listNode = listNode.next;
+            } while(listNode != null);
+        }
     }
 }

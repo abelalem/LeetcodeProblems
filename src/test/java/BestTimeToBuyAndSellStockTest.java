@@ -7,7 +7,7 @@ import org.abelalem.leetcode_problem.Solution;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class BestTimeToBuyAndSellStock {
+public class BestTimeToBuyAndSellStockTest {
     @Test
     void bestTimeToBuyAndSellStockTestCase1() {
         Solution solution = new Solution();
